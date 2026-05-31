@@ -2,23 +2,22 @@ use serde::Deserialize;
 
 #[derive(Debug, Deserialize, Clone)]
 pub struct DomesticConfig {
-    pub listen_port: u16,
-    pub foreign_public_ip: String,
-    pub foreign_awg_port: u16,
-    pub awg_interface: Option<String>,
+    /// Address to listen for incoming user traffic (e.g. "0.0.0.0:443")
+    pub listen: String,
+    /// Address of the Foreign zephyr-tunnel on the AWG interface (e.g. "10.9.9.2:443")
+    pub peer: String,
+    /// How many initial packets to obfuscate with pop-count skew
     pub obfuscated_packet_count: Option<usize>,
-    pub awg_tun_ip: Option<String>,
-    pub awg_allowed_ip: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
 pub struct ForeignConfig {
-    pub vless_backend_port: u16,
-    pub awg_interface: Option<String>,
+    /// Address for zephyr-tunnel to listen on the AWG interface (e.g. "10.9.9.2:443")
+    pub listen: String,
+    /// Address of the VLESS backend (e.g. "127.0.0.1:443")
+    pub backend: String,
+    /// How many initial packets to de-obfuscate
     pub obfuscated_packet_count: Option<usize>,
-    pub awg_tun_ip: Option<String>,
-    pub domestic_public_key: Option<String>,
-    pub awg_allowed_ip: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -33,13 +32,6 @@ impl ZephyrConfig {
         match self {
             ZephyrConfig::Domestic(c) => c.obfuscated_packet_count.unwrap_or(5),
             ZephyrConfig::Foreign(c) => c.obfuscated_packet_count.unwrap_or(5),
-        }
-    }
-
-    pub fn awg_interface(&self) -> String {
-        match self {
-            ZephyrConfig::Domestic(c) => c.awg_interface.clone().unwrap_or_else(|| "awg0".into()),
-            ZephyrConfig::Foreign(c) => c.awg_interface.clone().unwrap_or_else(|| "awg0".into()),
         }
     }
 

@@ -1,4 +1,4 @@
 [foreign]
-vless_backend_port = 443
-awg_tun_ip = "10.9.9.2"
+listen = "10.9.9.2:443"
+backend = "127.0.0.1:443"
 obfuscated_packet_count = 5

@@ -5,18 +5,15 @@ use crate::mux::MuxSession;
 
 pub async fn run(config: ForeignConfig) -> Result<(), crate::error::ZephyrError> {
     let obfuscated_count = config.obfuscated_packet_count.unwrap_or(5);
-    let awg_tun_ip = config.awg_tun_ip.unwrap_or_else(|| "10.9.9.2".into());
-    let bind_addr = format!("{awg_tun_ip}:{}", config.vless_backend_port);
-    let vless_addr = format!("127.0.0.1:{}", config.vless_backend_port);
 
-    let mut mux = MuxSession::bind(&bind_addr, obfuscated_count).await?;
-    tracing::info!("Foreign server listening on {bind_addr}");
-    tracing::info!("Proxying to VLESS backend at {vless_addr}");
+    let mut mux = MuxSession::bind(&config.listen, obfuscated_count).await?;
+    tracing::info!("Foreign server listening on {}", config.listen);
+    tracing::info!("Proxying to VLESS backend at {}", config.backend);
 
     loop {
         match mux.accept_stream().await? {
             Some(mut mux_stream) => {
-                let backend = vless_addr.clone();
+                let backend = config.backend.clone();
                 tokio::spawn(async move {
                     let mut vless_stream = match tokio::net::TcpStream::connect(&backend).await {
                         Ok(s) => s,

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zephyr-Tunnel · Deployment Guide</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0c10;
+    color: #e4e7eb;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 40px 20px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; }
+  h1 span { color: #3bceac; }
+  .subtitle { color: #8b949e; font-size: 13px; margin-bottom: 28px; }
+
+  .arch-box {
+    background: #14181f;
+    border: 1px solid #21262d;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .arch-box .arrow { color: #3bceac; font-weight: 700; margin: 0 6px; }
+  .arch-box .box { color: #58a6ff; }
+  .arch-box .note { color: #8b949e; font-size: 12px; margin-top: 8px; }
+
+  .step {
+    background: #14181f;
+    border: 1px solid #21262d;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .step .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(59,206,172,0.15);
+    color: #3bceac;
+    font-weight: 700;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+  .step h2 {
+    font-size: 17px;
+    font-weight: 600;
+    display: inline;
+  }
+  .step .meta {
+    color: #8b949e;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .step .meta span { margin-right: 16px; }
+  .step .meta .lbl { color: #8b949e; }
+  .step .meta .val { color: #e4e7eb; }
+
+  .cmd {
+    display: block;
+    background: #0a0c10;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    font-size: 12px;
+    color: #58a6ff;
+    margin: 8px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .cmd .prompt { color: #8b949e; }
+  .cmd .cmt { color: #8b949e; font-style: italic; }
+
+  .box-info, .box-warn, .box-tip {
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .box-info { background: rgba(88,166,255,0.08); border-left: 3px solid #58a6ff; }
+  .box-warn { background: rgba(243,192,71,0.08); border-left: 3px solid #f3c047; }
+  .box-tip  { background: rgba(59,206,172,0.08); border-left: 3px solid #3bceac; }
+
+  .role-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .role-btn {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #21262d;
+    background: #14181f;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #8b949e;
+    transition: all 0.15s;
+  }
+  .role-btn.active-domestic { border-color: #58a6ff; background: rgba(88,166,255,0.1); color: #58a6ff; }
+  .role-btn.active-foreign  { border-color: #3bceac; background: rgba(59,206,172,0.1); color: #3bceac; }
+  .role-btn small { display: block; font-weight: 400; font-size: 11px; margin-top: 2px; }
+
+  .role-content { display: none; }
+  .role-content.visible { display: block; }
+
+  .checklist { margin: 10px 0; }
+  .checklist li {
+    list-style: none;
+    padding: 4px 0;
+    font-size: 13px;
+  }
+  .checklist li::before { content: "☐ "; color: #8b949e; }
+  .checklist li.done::before { content: "☑ "; color: #3bceac; }
+
+  code {
+    background: #0a0c10;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    font-size: 12px;
+    color: #f3c047;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  th { text-align: left; padding: 8px 10px; color: #8b949e; font-weight: 500; border-bottom: 1px solid #30363d; background: #0a0c10; }
+  td { padding: 8px 10px; border-bottom: 1px solid #21262d; }
+
+  .footer { text-align: center; font-size: 11px; color: #8b949e; padding-top: 24px; margin-top: 24px; border-top: 1px solid #21262d; }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1><span>Zephyr-Tunnel</span> · Deployment Guide</h1>
+<div class="subtitle">Step-by-step instructions to set up on your Domestic and Foreign VPS</div>
+
+<!-- ─── ARCHITECTURE OVERVIEW ─── -->
+<div class="arch-box">
+  <strong style="color:#e4e7eb;">How it works</strong>
+  <div style="margin-top:10px;">
+    <span class="box">[Your Computer]</span>
+    <span class="arrow">→</span>
+    <span class="box" style="color:#58a6ff;">[Domestic VPS :443]</span>
+    <span class="arrow">→</span>
+    <span class="box" style="color:#3bceac;">[AWG 2.0 Encrypted Tunnel]</span>
+    <span class="arrow">→</span>
+    <span class="box" style="color:#58a6ff;">[Foreign VPS :51820]</span>
+    <span class="arrow">→</span>
+    <span class="box">[VLESS :443]</span>
+  </div>
+  <div class="note">
+    Your traffic enters the Domestic VPS on a local port (e.g. 443), gets obfuscated with pop-count
+    skewing, multiplexed through yamux, encrypted inside AmneziaWG 2.0 with dynamic headers,
+    sent across the border as scrambled UDP, then decoded on the Foreign VPS and proxied
+    to your VLESS backend on localhost.
+  </div>
+</div>
+
+<!-- ─── PREREQUISITES ─── -->
+<div class="step">
+  <span class="num">0</span><h2>Prerequisites</h2>
+  <div class="meta" style="margin-top:8px;">
+    <span><span class="lbl">You need:</span> <span class="val">2 VPS servers</span></span>
+    <span><span class="lbl">OS:</span> <span class="val">Debian 12+ or Ubuntu 24.04+ (64-bit)</span></span>
+    <span><span class="lbl">Access:</span> <span class="val">Root (sudo) on both</span></span>
+  </div>
+
+  <table>
+    <tr><th>Item</th><th>Your Value</th><th>Notes</th></tr>
+    <tr><td>Domestic VPS IP</td><td style="color:#58a6ff;">__________</td><td>Public IP of your domestic (inside-country) server</td></tr>
+    <tr><td>Foreign VPS IP</td><td style="color:#3bceac;">__________</td><td>Public IP of your foreign (outside-country) server</td></tr>
+    <tr><td>AWG listen port</td><td>51820</td><td>UDP port for the AWG tunnel (change if needed)</td></tr>
+    <tr><td>Local listen port</td><td>443</td><td>Port on Domestic VPS that receives your traffic</td></tr>
+    <tr><td>VLESS backend port</td><td>443</td><td>Port where VLESS/Xray listens on Foreign VPS</td></tr>
+    <tr><td>Tunnel subnet</td><td>10.9.9.0/24</td><td>Private IPs for the AWG tunnel</td></tr>
+  </table>
+
+  <div class="box-warn">
+    <strong>Firewall:</strong> Make sure port <code>51820</code> (UDP) is open on both VPS firewalls.
+    On the Domestic VPS, also open your listen port (e.g. <code>443</code> TCP).
+  </div>
+</div>
+
+<!-- ─── ROLE TOGGLE ─── -->
+<p style="color:#8b949e; font-size:13px; margin-bottom:10px;">
+  <strong style="color:#e4e7eb;">Which server are you setting up right now?</strong>
+  Click the tab, then follow the steps below it:
+</p>
+
+<div class="role-toggle">
+  <div class="role-btn" id="btn-domestic" onclick="showRole('domestic')">
+    🏠 Domestic Server
+    <small>Inside your country — receives your traffic</small>
+  </div>
+  <div class="role-btn" id="btn-foreign" onclick="showRole('foreign')">
+    🌍 Foreign Server
+    <small>Outside your country — connects to VLESS</small>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!--                   DOMESTIC STEPS                        -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="role-content" id="content-domestic">
+<div class="box-tip">
+  Start with the <strong>Foreign server first</strong> if you haven't already —
+  you'll need its public key to complete the Domestic setup.
+  <a href="#" onclick="showRole('foreign'); return false;">Switch to Foreign guide</a>.
+</div>
+
+<div class="step">
+  <span class="num">1</span><h2>SSH into your Domestic VPS</h2>
+  <div class="meta"><span class="lbl">Who:</span> <span class="val">Domestic server</span></div>
+  <div class="cmd"><span class="prompt">$</span> ssh root@&lt;your-domestic-ip&gt;</div>
+</div>
+
+<div class="step">
+  <span class="num">2</span><h2>Install Rust (if not installed)</h2>
+  <div class="cmd"><span class="prompt">$</span> curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+<span class="prompt">$</span> source "$HOME/.cargo/env"</div>
+  <div class="box-info">This only takes about 30 seconds. Rust is needed to compile the Zephyr-Tunnel binary.</div>
+</div>
+
+<div class="step">
+  <span class="num">3</span><h2>Install system dependencies</h2>
+  <div class="cmd"><span class="prompt">$</span> apt update
+<span class="prompt">$</span> apt install -y build-essential linux-headers-$(uname -r) wireguard-tools</div>
+</div>
+
+<div class="step">
+  <span class="num">4</span><h2>Install AmneziaWG 2.0</h2>
+  <div class="cmd"><span class="prompt">$</span> add-apt-repository -y ppa:amnezia/ppa
+<span class="prompt">$</span> apt update
+<span class="prompt">$</span> apt install -y amneziawg amneziawg-tools</div>
+  <div class="box-info">AmneziaWG is a fork of WireGuard with obfuscation features (dynamic headers, packet padding, junk packets).</div>
+</div>
+
+<div class="step">
+  <span class="num">5</span><h2>Generate AWG keypair</h2>
+  <div class="cmd"><span class="prompt">$</span> awg genkey | tee /etc/amnezia/amneziawg/domestic_private.key | awg pubkey | tee /etc/amnezia/amneziawg/domestic_public.key</div>
+  <div class="box-info">
+    This creates two files. Copy the public key — you need to share it with the Foreign server administrator.
+  </div>
+  <div class="cmd"><span class="prompt">$</span> cat /etc/amnezia/amneziawg/domestic_public.key</div>
+</div>
+
+<div class="step">
+  <span class="num">6</span><h2>Build the Zephyr-Tunnel binary</h2>
+  <div class="cmd"><span class="prompt">$</span> git clone https://github.com/anomalyco/zephyr-tunnel.git /opt/zephyr-tunnel
+<span class="prompt">$</span> cd /opt/zephyr-tunnel
+<span class="prompt">$</span> cargo build --release
+<span class="prompt">$</span> cp target/release/zephyr-tunnel /opt/zephyr-tunnel/</div>
+  <div class="box-info">Compilation takes 2-5 minutes on a standard VPS.</div>
+</div>
+
+<div class="step">
+  <span class="num">7</span><h2>Create the AWG config: <code>/etc/amnezia/amneziawg/awg0.conf</code></h2>
+  <p style="margin-bottom:8px;">
+    You need the <strong>Foreign server's public key</strong> and its <strong>public IP:port</strong>
+    to fill in the <code>[Peer]</code> section below.
+  </p>
+
+  <div class="cmd"><span class="prompt">$</span> nano /etc/amnezia/amneziawg/awg0.conf</div>
+
+  <div class="cmd">[Interface]
+PrivateKey = &lt;paste your domestic private key&gt;
+Address = 10.9.9.1/24
+ListenPort = 51820
+
+Jc = 7
+Jmin = 80
+Jmax = 600
+S1 = 45
+S2 = 120
+S3 = 100
+S4 = 16
+H1 = 145832-147291
+H2 = 301234-302891
+H3 = 550123-551678
+H4 = 782345-784012
+
+[Peer]
+PublicKey = &lt;paste foreign server's public key&gt;
+Endpoint = &lt;foreign-public-ip&gt;:51820
+AllowedIPs = 10.9.9.2/32
+PersistentKeepalive = 25</div>
+
+  <div class="box-tip">
+    <strong>Customizing AWG parameters:</strong> The Jc, Jmin, Jmax, S1-S4, H1-H4 values above
+    are examples. The <code>zephyr-tunnel gen-awg-config</code> command can generate
+    randomized values that satisfy all constraints (S1+56≠S2, non-overlapping H ranges, etc.).
+  </div>
+  <div class="cmd"><span class="prompt">$</span> /opt/zephyr-tunnel/zephyr-tunnel gen-awg-config --role domestic --output /tmp/test.conf</div>
+</div>
+
+<div class="step">
+  <span class="num">8</span><h2>Bring up the AWG interface</h2>
+  <div class="cmd"><span class="prompt">$</span> awg-quick up /etc/amnezia/amneziawg/awg0.conf</div>
+  <div class="cmd"><span class="prompt">$</span> ip addr show awg0</div>
+  <p style="margin-top:6px; font-size:13px; color:#8b949e;">
+    You should see <code>inet 10.9.9.1/24</code> on the <code>awg0</code> interface.
+    If you can ping <code>10.9.9.2</code>, the AWG tunnel is working.
+  </p>
+</div>
+
+<div class="step">
+  <span class="num">9</span><h2>Create Zephyr-Tunnel config: <code>/opt/zephyr-tunnel/config.toml</code></h2>
+  <div class="cmd">[domestic]
+listen = "0.0.0.0:443"
+peer = "10.9.9.2:443"
+obfuscated_packet_count = 5</div>
+  <div class="box-info">
+    <code>listen</code> is where your local client connects (port 443).
+    <code>peer</code> is the Foreign zephyr-tunnel address on the AWG interface.
+    This must match the Foreign <code>listen</code> address.
+  </div>
+</div>
+
+<div class="step">
+  <span class="num">10</span><h2>Install systemd service and start</h2>
+  <div class="cmd"><span class="prompt">$</span> cp /opt/zephyr-tunnel/systemd/zephyr-tunnel.service /etc/systemd/system/
+<span class="prompt">$</span> sed -i 's/%I/domestic/g' /etc/systemd/system/zephyr-tunnel.service
+<span class="prompt">$</span> systemctl daemon-reload
+<span class="prompt">$</span> systemctl enable zephyr-tunnel
+<span class="prompt">$</span> systemctl start zephyr-tunnel</div>
+  <div class="cmd"><span class="prompt">$</span> systemctl status zephyr-tunnel</div>
+  <p style="margin-top:6px; font-size:13px; color:#8b949e;">
+    Should show <code>active (running)</code>. If not, check logs with <code>journalctl -u zephyr-tunnel -f</code>.
+  </p>
+</div>
+
+<div class="step">
+  <span class="num">11</span><h2>Verify the tunnel</h2>
+  <p style="margin-bottom:8px; font-size:13px;">
+    From a third machine (your laptop), connect to the Domestic VPS on port 443 and send test data:
+  </p>
+  <div class="cmd"><span class="prompt">$</span> echo "Hello through Zephyr-Tunnel" | nc &lt;domestic-ip&gt; 443</div>
+  <p style="margin-top:6px; font-size:13px; color:#8b949e;">
+    Check the Foreign server's logs:<br>
+    <code>journalctl -u zephyr-tunnel -f</code> — you should see tunnel stream activity.
+  </p>
+</div>
+</div>
+<!-- ═══ END DOMESTIC ═══ -->
+
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!--                   FOREIGN STEPS                         -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="role-content" id="content-foreign">
+
+<div class="step">
+  <span class="num">1</span><h2>SSH into your Foreign VPS</h2>
+  <div class="meta"><span class="lbl">Who:</span> <span class="val">Foreign server</span></div>
+  <div class="cmd"><span class="prompt">$</span> ssh root@&lt;your-foreign-ip&gt;</div>
+</div>
+
+<div class="step">
+  <span class="num">2</span><h2>Install Rust</h2>
+  <div class="cmd"><span class="prompt">$</span> curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+<span class="prompt">$</span> source "$HOME/.cargo/env"</div>
+</div>
+
+<div class="step">
+  <span class="num">3</span><h2>Install system dependencies</h2>
+  <div class="cmd"><span class="prompt">$</span> apt update
+<span class="prompt">$</span> apt install -y build-essential linux-headers-$(uname -r) wireguard-tools</div>
+</div>
+
+<div class="step">
+  <span class="num">4</span><h2>Install AmneziaWG 2.0</h2>
+  <div class="cmd"><span class="prompt">$</span> add-apt-repository -y ppa:amnezia/ppa
+<span class="prompt">$</span> apt update
+<span class="prompt">$</span> apt install -y amneziawg amneziawg-tools</div>
+</div>
+
+<div class="step">
+  <span class="num">5</span><h2>Generate AWG keypair</h2>
+  <div class="cmd"><span class="prompt">$</span> awg genkey | tee /etc/amnezia/amneziawg/foreign_private.key | awg pubkey | tee /etc/amnezia/amneziawg/foreign_public.key</div>
+  <div class="cmd"><span class="prompt">$</span> cat /etc/amnezia/amneziawg/foreign_public.key</div>
+  <div class="box-warn">
+    <strong>Important:</strong> Copy this public key — you must give it to the Domestic server administrator
+    so they can add you as a peer in their AWG config.
+  </div>
+</div>
+
+<div class="step">
+  <span class="num">6</span><h2>Build the Zephyr-Tunnel binary</h2>
+  <div class="cmd"><span class="prompt">$</span> git clone https://github.com/anomalyco/zephyr-tunnel.git /opt/zephyr-tunnel
+<span class="prompt">$</span> cd /opt/zephyr-tunnel
+<span class="prompt">$</span> cargo build --release
+<span class="prompt">$</span> cp target/release/zephyr-tunnel /opt/zephyr-tunnel/</div>
+</div>
+
+<div class="step">
+  <span class="num">7</span><h2>Create the AWG config: <code>/etc/amnezia/amneziawg/awg0.conf</code></h2>
+  <p style="margin-bottom:8px; font-size:13px;">
+    You need the <strong>Domestic server's public key</strong> and its <strong>public IP:port</strong>
+    to fill in the <code>[Peer]</code> section below.
+  </p>
+
+  <div class="cmd"><span class="prompt">$</span> nano /etc/amnezia/amneziawg/awg0.conf</div>
+
+  <div class="cmd">[Interface]
+PrivateKey = &lt;paste your foreign private key&gt;
+Address = 10.9.9.2/24
+ListenPort = 51820
+
+Jc = 7
+Jmin = 80
+Jmax = 600
+S1 = 45
+S2 = 120
+S3 = 100
+S4 = 16
+H1 = 145832-147291
+H2 = 301234-302891
+H3 = 550123-551678
+H4 = 782345-784012
+
+[Peer]
+PublicKey = &lt;paste domestic server's public key&gt;
+AllowedIPs = 10.9.9.1/32
+PersistentKeepalive = 25</div>
+
+  <div class="box-info">
+    <strong>The AWG obfuscation parameters (Jc, Jmin, Jmax, S1-S4, H1-H4) must be identical</strong>
+    on both the Domestic and Foreign config. Use the same generated values for both.
+  </div>
+</div>
+
+<div class="step">
+  <span class="num">8</span><h2>Bring up the AWG interface</h2>
+  <div class="cmd"><span class="prompt">$</span> awg-quick up /etc/amnezia/amneziawg/awg0.conf</div>
+  <div class="cmd"><span class="prompt">$</span> ip addr show awg0</div>
+  <p style="margin-top:6px; font-size:13px; color:#8b949e;">
+    You should see <code>inet 10.9.9.2/24</code> on <code>awg0</code>.
+    If both sides are configured, try pinging the Domestic side:
+  </p>
+  <div class="cmd"><span class="prompt">$</span> ping -c 3 10.9.9.1</div>
+  <div class="box-tip">
+    If ping works, your AWG tunnel is up and encrypted. If not, double-check the public keys,
+    endpoints, and firewall rules (UDP port 51820 must be open on both sides).
+  </div>
+</div>
+
+<div class="step">
+  <span class="num">9</span><h2>Create Zephyr-Tunnel config: <code>/opt/zephyr-tunnel/config.toml</code></h2>
+  <div class="cmd">[foreign]
+listen = "10.9.9.2:443"
+backend = "127.0.0.1:443"
+obfuscated_packet_count = 5</div>
+  <div class="box-info">
+    <code>listen</code> is the address zephyr-tunnel listens on the AWG tunnel interface.
+    <code>backend</code> is where VLESS / Xray is listening (localhost).
+  </div>
+</div>
+
+<div class="step">
+  <span class="num">10</span><h2>Install systemd service and start</h2>
+  <div class="cmd"><span class="prompt">$</span> cp /opt/zephyr-tunnel/systemd/zephyr-tunnel.service /etc/systemd/system/
+<span class="prompt">$</span> sed -i 's/%I/foreign/g' /etc/systemd/system/zephyr-tunnel.service
+<span class="prompt">$</span> systemctl daemon-reload
+<span class="prompt">$</span> systemctl enable zephyr-tunnel
+<span class="prompt">$</span> systemctl start zephyr-tunnel</div>
+  <div class="cmd"><span class="prompt">$</span> systemctl status zephyr-tunnel</div>
+  <p style="margin-top:6px; font-size:13px; color:#8b949e;">
+    Should show <code>active (running)</code>. The Foreign service is now listening on
+    <code>10.9.9.2:443</code> for traffic coming through the AWG tunnel.
+  </p>
+</div>
+
+<div class="step">
+  <span class="num">11</span><h2>Verify the tunnel</h2>
+  <p style="margin-bottom:8px; font-size:13px;">
+    On the Foreign server, watch the Zephyr-Tunnel logs:
+  </p>
+  <div class="cmd"><span class="prompt">$</span> journalctl -u zephyr-tunnel -f</div>
+  <p style="margin-top:6px; font-size:13px; color:#8b949e;">
+    When the Domestic server sends traffic, you'll see log messages showing
+    proxied connections to the VLESS backend (<code>127.0.0.1:443</code>).
+  </p>
+</div>
+</div>
+<!-- ═══ END FOREIGN ═══ -->
+
+
+<!-- ─── KEY EXCHANGE SUMMARY ─── -->
+<div class="step">
+  <span class="num">★</span><h2>Key exchange checklist</h2>
+  <div class="meta" style="margin-top:6px;"><span class="val">Do this once, between the two servers</span></div>
+
+  <div class="grid2" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+    <div style="background:#14181f; border:1px solid #21262d; border-radius:8px; padding:14px; border-left:3px solid #58a6ff;">
+      <strong style="color:#58a6ff;">Domestic → Foreign</strong>
+      <ul class="checklist" style="margin-top:6px;">
+        <li>Generate keypair (<code>awg genkey | awg pubkey</code>)</li>
+        <li>Send <strong>public key</strong> to Foreign admin</li>
+        <li>Receive Foreign's public key</li>
+        <li>Add Foreign as <code>[Peer]</code> in AWG config</li>
+        <li>Set <code>Endpoint = foreign-ip:51820</code></li>
+      </ul>
+    </div>
+    <div style="background:#14181f; border:1px solid #21262d; border-radius:8px; padding:14px; border-left:3px solid #3bceac;">
+      <strong style="color:#3bceac;">Foreign ← Domestic</strong>
+      <ul class="checklist" style="margin-top:6px;">
+        <li>Generate keypair (<code>awg genkey | awg pubkey</code>)</li>
+        <li>Send <strong>public key</strong> to Domestic admin</li>
+        <li>Receive Domestic's public key</li>
+        <li>Add Domestic as <code>[Peer]</code> in AWG config</li>
+        <li>No endpoint needed (Foreign is the responder)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box-warn" style="margin-top:12px;">
+    <strong>Both sides must use identical AWG obfuscation parameters</strong>
+    (Jc, Jmin, Jmax, S1, S2, S3, S4, H1, H2, H3, H4). Generate them once and copy
+    the same values into both config files.
+  </div>
+</div>
+
+<!-- ─── TROUBLESHOOTING ─── -->
+<div class="step">
+  <span class="num">!</span><h2>Troubleshooting</h2>
+
+  <table>
+    <tr><th style="width:30%;">Problem</th><th>Solution</th></tr>
+    <tr>
+      <td><code>awg-quick up</code> fails</td>
+      <td>Make sure AmneziaWG is installed. Check <code>dpkg -l | grep amneziawg</code>.
+      Also ensure <code>linux-headers-$(uname -r)</code> is installed for the kernel module.</td>
+    </tr>
+    <tr>
+      <td>Can't ping <code>10.9.9.2</code> from Domestic</td>
+      <td>Check firewall: UDP port 51820 must be open on both sides.
+      Verify public keys are correct in both <code>[Peer]</code> sections.
+      Check <code>awg show awg0</code> to see handshake status.</td>
+    </tr>
+    <tr>
+      <td><code>zephyr-tunnel</code> won't start</td>
+      <td>Run <code>journalctl -u zephyr-tunnel -f</code> to see the error.
+      Common issues: wrong config path, config TOML syntax error,
+      AWG tunnel interface not up yet.</td>
+    </tr>
+    <tr>
+      <td>Connection refused on listen port</td>
+      <td>Check that the Domestic service is running (<code>systemctl status zephyr-tunnel</code>).
+      Check firewall: the listen port (e.g. 443 TCP) must be open.</td>
+    </tr>
+    <tr>
+      <td>Data arrives corrupted</td>
+      <td>The pop-count obfuscation counts the first 5 packets. If fewer than 5 packets
+      are sent, the receiving side may try to strip a header that isn't there.
+      Increase <code>obfuscated_packet_count</code> or send more data.</td>
+    </tr>
+    <tr>
+      <td>Handshake not happening</td>
+      <td>Run <code>awg show awg0</code>. If <code>latest handshake</code> shows
+      <code>never</code>, the keys might be wrong, or the endpoint is unreachable.
+      Verify <code>Endpoint</code> IP:port is correct.</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ─── USEFUL COMMANDS ─── -->
+<div class="step">
+  <span class="num">⚙</span><h2>Useful commands</h2>
+  <table>
+    <tr><th style="width:35%;">Command</th><th>What it does</th></tr>
+    <tr><td><code>systemctl status zephyr-tunnel</code></td><td>Check if service is running</td></tr>
+    <tr><td><code>journalctl -u zephyr-tunnel -f</code></td><td>Follow live logs</td></tr>
+    <tr><td><code>awg show awg0</code></td><td>Show AWG tunnel status &amp; handshake time</td></tr>
+    <tr><td><code>awg-quick down awg0</code></td><td>Tear down AWG interface</td></tr>
+    <tr><td><code>awg-quick up awg0</code></td><td>Bring up AWG interface</td></tr>
+    <tr><td><code>ip addr show awg0</code></td><td>Show AWG interface IP</td></tr>
+    <tr><td><code>ping 10.9.9.2</code> (from Domestic)</td><td>Test AWG tunnel connectivity</td></tr>
+    <tr><td><code>ping 10.9.9.1</code> (from Foreign)</td><td>Test AWG tunnel connectivity</td></tr>
+    <tr><td><code>systemctl restart zephyr-tunnel</code></td><td>Restart the tunnel service</td></tr>
+  </table>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<div class="footer">
+  Zephyr-Tunnel · Deployment Guide · <span id="d"></span>
+</div>
+
+</div><!-- /.wrap -->
+
+<script>
+function showRole(role) {
+  document.getElementById('content-domestic').classList.remove('visible');
+  document.getElementById('content-foreign').classList.remove('visible');
+  document.getElementById('btn-domestic').className = 'role-btn';
+  document.getElementById('btn-foreign').className = 'role-btn';
+  if (role === 'domestic') {
+    document.getElementById('content-domestic').classList.add('visible');
+    document.getElementById('btn-domestic').classList.add('active-domestic');
+  } else {
+    document.getElementById('content-foreign').classList.add('visible');
+    document.getElementById('btn-foreign').classList.add('active-foreign');
+  }
+}
+// Default: show foreign first (it's the responder and should be set up first)
+showRole('foreign');
+document.getElementById('d').textContent = new Date().toISOString().slice(0,10);
+</script>
+
+</body>
+</html>

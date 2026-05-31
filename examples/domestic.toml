@@ -1,6 +1,4 @@
 [domestic]
-listen_port = 443
-foreign_public_ip = "203.0.113.1"
-foreign_awg_port = 51820
-awg_tun_ip = "10.9.9.1"
+listen = "0.0.0.0:443"
+peer = "10.9.9.2:443"
 obfuscated_packet_count = 5

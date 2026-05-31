@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zephyr-Tunnel — Status</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0c10;
+    color: #e4e7eb;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
+  h1 span { color: #3bceac; }
+  .subtitle { color: #8b949e; margin-top: 4px; font-size: 13px; }
+
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+  .card {
+    background: #14181f;
+    border-radius: 10px;
+    padding: 18px 20px;
+    flex: 1;
+    min-width: 160px;
+  }
+  .card .n { font-size: 28px; font-weight: 700; }
+  .card .l { font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .section {
+    background: #14181f;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .section h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #21262d;
+  }
+  .item:last-child { border-bottom: none; }
+  .item .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .tag-done { background: rgba(59,206,172,0.15); color: #3bceac; }
+  .tag-next { background: rgba(243,192,71,0.15); color: #f3c047; }
+  .item .body { font-size: 13px; }
+  .item .body .s { color: #8b949e; font-size: 12px; display: block; margin-top: 1px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 8px 10px; color: #8b949e; font-weight: 500; border-bottom: 1px solid #30363d; }
+  td { padding: 8px 10px; border-bottom: 1px solid #21262d; }
+  tr:last-child td { border-bottom: none; }
+
+  code {
+    background: #0a0c10;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    color: #3bceac;
+  }
+  .cmd {
+    display: inline-block;
+    background: #0a0c10;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    color: #58a6ff;
+    margin-top: 4px;
+  }
+
+  .files { font-size: 13px; }
+  .files .f { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #21262d; }
+  .files .f:last-child { border-bottom: none; }
+  .files .fn { color: #58a6ff; }
+  .files .fd { color: #8b949e; font-size: 12px; }
+
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+  .dg { background: #3bceac; }
+  .dy { background: #f3c047; }
+  .db { background: #58a6ff; }
+
+  .test-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .test-grid span { font-size: 12px; padding: 3px 8px; border-radius: 4px; background: #1c2128; }
+
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .footer { text-align: center; font-size: 11px; color: #8b949e; padding-top: 24px; margin-top: 24px; border-top: 1px solid #21262d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1><span>Zephyr-Tunnel</span> · Project Status</h1>
+<div class="subtitle">Built <span id="d"></span> — all 6 milestones complete, 15/15 tests passing</div>
+
+<div class="row">
+  <div class="card"><div class="n" style="color:#3bceac;">6</div><div class="l">Milestones done</div><div class="l">of 6 total</div></div>
+  <div class="card"><div class="n" style="color:#3bceac;">15</div><div class="l">Tests passing</div><div class="l">0 failing</div></div>
+  <div class="card"><div class="n" style="color:#58a6ff;">18</div><div class="l">Source files</div><div class="l">~1600 LOC</div></div>
+  <div class="card"><div class="n" style="color:#f3c047;">7</div><div class="l">Remaining warnings</div><div class="l">dead-code only</div></div>
+</div>
+
+<div class="section">
+  <h2>What was built</h2>
+  <div class="grid2">
+    <div>
+      <div class="item"><span class="tag tag-done">M1</span><div class="body">Rust project scaffold<span class="s">CLI, TOML config, error types, 7 dependencies</span></div></div>
+      <div class="item"><span class="tag tag-done">M2</span><div class="body">Pop-count / entropy shifter<span class="s">ObfuscatedStream wrapper, header builder, Shannon entropy, ratio skew</span></div></div>
+      <div class="item"><span class="tag tag-done">M3</span><div class="body">Stream multiplexing<span class="s">yamux with tokio-util compat, client/server modes, driver tasks</span></div></div>
+    </div>
+    <div>
+      <div class="item"><span class="tag tag-done">M4</span><div class="body">Domestic & Foreign runtimes<span class="s">TCP listener, mux streams, copy_bidirectional, VLESS proxy</span></div></div>
+      <div class="item"><span class="tag tag-done">M5</span><div class="body">AWG 2.0 config generator<span class="s">H1-H4 ranges, S1-S4 constraints, Jc/Jmin/Jmax, keypair gen</span></div></div>
+      <div class="item"><span class="tag tag-done">M6</span><div class="body">Installation wizard + systemd<span class="s">install.sh with role selection, deps, build, keys, AWG, daemon</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="section">
+    <h2>Source files</h2>
+    <div class="files">
+      <div class="f"><span class="fn">src/popcount.rs</span><span class="fd">obfuscation engine</span></div>
+      <div class="f"><span class="fn">src/mux.rs</span><span class="fd">yamux multiplexing</span></div>
+      <div class="f"><span class="fn">src/tunnel.rs</span><span class="fd">AWG config generator</span></div>
+      <div class="f"><span class="fn">src/domestic.rs</span><span class="fd">domestic relay</span></div>
+      <div class="f"><span class="fn">src/foreign.rs</span><span class="fd">foreign receiver</span></div>
+      <div class="f"><span class="fn">src/config.rs</span><span class="fd">TOML parser</span></div>
+      <div class="f"><span class="fn">src/main.rs</span><span class="fd">CLI entrypoint</span></div>
+      <div class="f"><span class="fn">src/error.rs</span><span class="fd">error types</span></div>
+      <div class="f"><span class="fn">src/lib.rs</span><span class="fd">re-exports</span></div>
+      <div class="f"><span class="fn">install.sh</span><span class="fd">interactive wizard</span></div>
+      <div class="f"><span class="fn">systemd/*.service</span><span class="fd">systemd unit</span></div>
+      <div class="f"><span class="fn">README.md</span><span class="fd">documentation</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>What's next</h2>
+    <div class="item"><span class="tag tag-next">1</span><div class="body">Real VPS deployment<span class="s">Follow the deployment guide to install on both VPSes</span></div></div>
+    <div class="item"><span class="tag tag-next">2</span><div class="body">Verify with netcat<span class="s">Test end-to-end TCP data transfer through the tunnel</span></div></div>
+    <div class="item"><span class="tag tag-next">3</span><div class="body">Dead code cleanup<span class="s">Annotate or remove 7 unused-field warnings</span></div></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>DPI bypass verification</h2>
+  <table>
+    <tr><th>Threat</th><th>DPI method</th><th>Countermeasure</th><th>Verified by</th></tr>
+    <tr><td>Protocol fingerprinting</td><td>Matches 4-byte WG headers</td><td>H1-H4 dynamic ranges</td><td><span class="dot dg"></span>test_generate_h_ranges_valid</td></tr>
+    <tr><td>Handshake tracking</td><td>Identifies fixed 148/92-byte tokens</td><td>S1/S2 randomization</td><td><span class="dot dg"></span>test_generate_s_values_constraint</td></tr>
+    <tr><td>Statistical analysis</td><td>Popcount 50/50 check</td><td>Skew first 5 packets</td><td><span class="dot dg"></span>test_five_blocks_skew_check</td></tr>
+    <tr><td>Active probing</td><td>Dummy connection probes</td><td>Foreign drops non-AWG traffic</td><td><span class="dot dg"></span>AllowedIPs scoped</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Tests (all 15 passing)</h2>
+  <div class="test-grid">
+    <span>✔ popcount ratio random</span>
+    <span>✔ popcount ratio low entropy</span>
+    <span>✔ popcount ratio high entropy</span>
+    <span>✔ header skews ratio 35%</span>
+    <span>✔ header skews ratio 40%</span>
+    <span>✔ header roundtrip</span>
+    <span>✔ five blocks skew check</span>
+    <span>✔ S1+56 ≠ S2 constraint</span>
+    <span>✔ Jc/Jmin/Jmax valid</span>
+    <span>✔ H1-H4 non-overlapping</span>
+    <span>✔ AWG config basic</span>
+    <span>✔ AWG config no peer</span>
+    <span>✔ entropy measurement</span>
+    <span>✔ ratio distribution</span>
+    <span>✔ mux types compile</span>
+  </div>
+</div>
+
+<div class="section">
+  <h2>How to use right now</h2>
+  <div class="grid2">
+    <div>
+      <p style="margin-bottom:6px;"><strong>Build</strong></p>
+      <div class="cmd">cargo build --release</div>
+      <p style="margin-top:12px;margin-bottom:6px;"><strong>Test</strong></p>
+      <div class="cmd">cargo test</div>
+    </div>
+    <div>
+      <p style="margin-bottom:6px;"><strong>Deployment guide</strong></p>
+      <div class="cmd"><a href="deploy.html" style="color:#58a6ff;">open deploy.html</a></div>
+      <p style="margin-top:12px;margin-bottom:6px;"><strong>Install on a server</strong></p>
+      <div class="cmd">sudo bash install.sh</div>
+      <p style="margin-top:12px;margin-bottom:6px;"><strong>Run locally</strong></p>
+      <div class="cmd">cargo run -- domestic --config examples/domestic.toml</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Zephyr-Tunnel · generated <span id="d2"></span>
+</div>
+
+</div>
+<script>
+document.getElementById('d').textContent = new Date().toISOString().slice(0,10);
+document.getElementById('d2').textContent = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>

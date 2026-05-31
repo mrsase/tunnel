@@ -5,14 +5,12 @@ use crate::mux::MuxSession;
 
 pub async fn run(config: DomesticConfig) -> Result<(), crate::error::ZephyrError> {
     let obfuscated_count = config.obfuscated_packet_count.unwrap_or(5);
-    let foreign_addr = format!("{}:{}", config.foreign_public_ip, config.foreign_awg_port);
-    let listen_addr = format!("0.0.0.0:{}", config.listen_port);
 
-    let mux = MuxSession::connect(&foreign_addr, obfuscated_count).await?;
+    let mux = MuxSession::connect(&config.peer, obfuscated_count).await?;
 
-    let listener = tokio::net::TcpListener::bind(&listen_addr).await?;
-    tracing::info!("Domestic relay listening on {listen_addr}");
-    tracing::info!("Connected to foreign server at {foreign_addr}");
+    let listener = tokio::net::TcpListener::bind(&config.listen).await?;
+    tracing::info!("Domestic relay listening on {}", config.listen);
+    tracing::info!("Connected to foreign peer at {}", config.peer);
 
     loop {
         let (mut inbound, peer_addr) = listener.accept().await?;

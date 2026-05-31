@@ -64,10 +64,8 @@ systemctl restart zephyr-tunnel
 
 ```toml
 [domestic]
-listen_port = 443
-foreign_public_ip = "203.0.113.1"
-foreign_awg_port = 51820
-awg_tun_ip = "10.9.9.1"
+listen = "0.0.0.0:443"
+peer = "10.9.9.2:443"
 obfuscated_packet_count = 5
 ```
 
@@ -75,8 +73,8 @@ obfuscated_packet_count = 5
 
 ```toml
 [foreign]
-vless_backend_port = 443
-awg_tun_ip = "10.9.9.2"
+listen = "10.9.9.2:443"
+backend = "127.0.0.1:443"
 obfuscated_packet_count = 5
 ```
 
