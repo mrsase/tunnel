@@ -1,0 +1,20 @@
+[Unit]
+Description=Zephyr-Tunnel Obfuscated Port Forwarder (%I)
+Documentation=https://github.com/anomalyco/zephyr-tunnel
+After=network-online.target amneziawg-quick@awg0.service
+Wants=network-online.target amneziawg-quick@awg0.service
+BindsTo=amneziawg-quick@awg0.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/zephyr-tunnel
+ExecStart=/opt/zephyr-tunnel/zephyr-tunnel %I --config /opt/zephyr-tunnel/config.toml
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+MemoryMax=256M
+CPUQuota=80%
+
+[Install]
+WantedBy=multi-user.target
